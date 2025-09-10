@@ -1,0 +1,56 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Helper function to check if a user is authenticated
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    // Helper function to check if the user is the owner of the document
+    function isOwner(userId) {
+      return request.auth.uid == userId;
+    }
+
+    // PROJECTS
+    match /projects/{projectId} {
+      allow read: if isAuthenticated();
+      allow create, update, delete: if isAuthenticated() && isOwner(request.resource.data.ownerId);
+    }
+
+    // MENTORS
+    match /mentors/{mentorId} {
+      allow read: if isAuthenticated();
+      allow create, update, delete: if isAuthenticated() && isOwner(request.resource.data.userId);
+    }
+    
+    // POSTS
+    match /posts/{postId} {
+      allow read: if isAuthenticated();
+      allow create: if isAuthenticated() && isOwner(request.resource.data.authorId);
+      allow update: if isAuthenticated() && isOwner(resource.data.authorId); // Can update own post
+      allow delete: if isAuthenticated() && isOwner(resource.data.authorId); // Can delete own post
+
+      // COMMENTS subcollection
+      match /comments/{commentId} {
+        allow read: if isAuthenticated();
+        allow create: if isAuthenticated() && isOwner(request.resource.data.authorId);
+        // Comments are generally not updated, only created or deleted
+        allow delete: if isAuthenticated() && isOwner(resource.data.authorId); 
+      }
+      
+      // LIKES subcollection
+      match /likes/{userId} {
+        allow read: if isAuthenticated();
+        // A user can only like/unlike for themselves.
+        allow create, delete: if isAuthenticated() && isOwner(userId);
+      }
+    }
+
+    // Default deny all other access
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
