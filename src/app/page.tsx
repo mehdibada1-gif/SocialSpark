@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { LandingHeader } from '@/components/app-header';
 import { AppFooter } from '@/components/app-footer';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import Image from 'next/image';
 
 export default function HomePage() {
   return (
@@ -95,6 +96,27 @@ export default function HomePage() {
                     </Link>
                 </Button>
             </div>
+        </section>
+        
+        <section className="w-full py-12 border-t">
+          <div className="container px-4 md:px-6">
+            <div className="grid gap-8 md:grid-cols-2 md:gap-16 items-center">
+              <div className="text-sm text-muted-foreground space-y-2">
+                <p>
+                  Funded by the European Union. Views and opinions expressed are however those of the author(s) only and do not necessarily reflect those of the European Union or the European Education and Culture Executive Agency (EACEA). Neither the European Union nor EACEA can be held responsible for them.
+                </p>
+              </div>
+              <div className="flex justify-center md:justify-end">
+                <Image
+                  src="https://dare4.masterpeace.org/wp-content/uploads/sites/19/2024/03/EN-Co-Funded-by-the-EU_PANTONE-1536x322.png"
+                  alt="Co-Funded by the EU"
+                  width={300}
+                  height={63}
+                  className="object-contain"
+                />
+              </div>
+            </div>
+          </div>
         </section>
 
       </main>
